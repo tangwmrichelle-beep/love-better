@@ -239,10 +239,12 @@ function jarStyleOf(u) {
   if (st.photo && !/^\/photos\/b\d+-[a-f0-9]{24}$/.test(st.photo)) delete st.photo;
   return st;
 }
+const SHOP_AREAS = ['jar', 'tag', 'bg'];
 async function prices() {
   const row = await db.get("SELECT value FROM settings WHERE key = 'prices_v2'");
   let saved = {}; try { saved = row ? JSON.parse(row.value) : {}; } catch { }
-  return ITEMS.map(i => ({ ...i, price: Number.isFinite(saved[i.id]) ? saved[i.id] : i.price }));
+  // Cheapest first within each area (sort is stable, so equal prices keep their listed order).
+  return ITEMS.map(i => ({ ...i, price: Number.isFinite(saved[i.id]) ? saved[i.id] : i.price })).sort((a, b) => SHOP_AREAS.indexOf(a.area) - SHOP_AREAS.indexOf(b.area) || a.price - b.price);
 }
 async function points(userId) {
   const cases = Object.entries(POINTS).map(([k, v]) => `WHEN '${k}' THEN ${Number(v)}`).join(' ');

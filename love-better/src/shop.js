@@ -22,13 +22,10 @@ const ITEMS = [
   { id: 'tag-lifejacket', area: 'tag', name: 'Life jacket', price: 3 },
   { id: 'bg-plain', area: 'bg', name: 'Plain colour', price: 0 },
   { id: 'bg-dots', area: 'bg', name: 'Polka dots', price: 3 },
-  { id: 'bg-stripes', area: 'bg', name: 'Stripes', price: 3 },
   { id: 'bg-hearts', area: 'bg', name: 'Little hearts', price: 5 },
   { id: 'bg-gingham', area: 'bg', name: 'Gingham', price: 5 },
   { id: 'bg-stars', area: 'bg', name: 'Stars', price: 5 },
-  { id: 'bg-checkers', area: 'bg', name: 'Racing checkers', price: 5 },
   { id: 'bg-time', area: 'bg', name: 'Time to go', price: 5 },
-  { id: 'bg-grid', area: 'bg', name: 'Blueprint grid', price: 3 },
   { id: 'bg-others', area: 'bg', name: 'others.', price: 5 },
   { id: 'bg-photo', area: 'bg', name: 'My own photo', price: 5 },
 ];

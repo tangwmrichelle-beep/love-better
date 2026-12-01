@@ -56,11 +56,12 @@ async function sendWelcome(ctx) {
   await ctx.reply(
     `<b>WELCOME TO LOVE BETTER (AW2), ${esc(name.toUpperCase())}!</b>\n\n` +
     `More than just doing small acts of love, let’s use our spiritual eyes and ears to recognise and respond to the needs of the people around us!\n\n` +
-    `As PE shared,\nto love is to…\n<b>HEAR👂, SEE 👀 and DELIGHT❤!</b>\n\n` +
+    `As PE shared,\nto love is to…\n<b>HEAR👂, SEE 👀 and DELIGHT❤️!</b>\n\n` +
     `So we can be intentional as we go out to love others!\n\n` +
     `It could be as simple as taking the time to listen to someone, noticing the little things like their unspoken struggles and joys, or showing others that their presence matters to us!\n\n` +
     `This is also what God called us to do!\nIn the bible it says in 1 John 4:19 (NIV)\n<i>“We love because he (God) first loved us.”</i>\n\n` +
-    `So we can extend that same love to others! <b>LET’S GO AND LOVE OTHERS BETTER TOGETHER!</b>\n\n` +
+    `So we can extend that same love to others!
+<b>LET’S GO AND LOVE OTHERS BETTER TOGETHER!</b>\n\n` +
     `Every act of love adds a heart to your jar and earns you star points\n` +
     `💛 Someone new (+3 ⭐ points)\n🩵 A friend (+2 ⭐ points)\n❤️ A family member (+2 ⭐ points)\n💜 Someone in the CG (+1 ⭐ points)\n\n` +
     `Tap the button below to open the app, or use:\n` +
