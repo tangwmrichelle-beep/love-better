@@ -8,14 +8,18 @@ const bot = new Bot(config.botToken || 'missing-token');
 const preview = t => { t = String(t || ''); return t.length > 700 ? t.slice(0, 700).trimEnd() + '…' : t; };
 const pendingLogs = new Map(); // userId -> { text, photoId } waiting for a "who did you love?" answer
 
-const HEART = { stranger: '💛', friend: '🩵', family: '🩷', cg: '💜' };
+const HEART = { stranger: '💛', friend: '🩵', family: '❤️', cg: '💜' };
 const esc = (s) => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const openAppKeyboard = (label = '💖 Open Love Better') =>
   config.webAppUrl ? new InlineKeyboard().webApp(label, config.webAppUrl) : undefined;
+// In a group, mini app buttons are not allowed, so link to the bot's chat instead.
+const groupKeyboard = (label = '💖 Open Love Better') =>
+  bot.botInfo ? new InlineKeyboard().url(label, `https://t.me/${bot.botInfo.username}`) : undefined;
+const appKeyboard = (ctx, label) => ctx && ctx.chat && ctx.chat.type !== 'private' ? groupKeyboard(label) : openAppKeyboard(label);
 const whoKeyboard = () => new InlineKeyboard()
   .text('💛 Someone new', 'who:stranger').row()
   .text('🩵 A friend', 'who:friend').row()
-  .text('🩷 A family member', 'who:family').row()
+  .text('❤️ A family member', 'who:family').row()
   .text('💜 Someone in the CG', 'who:cg').row()
   .text('Cancel', 'who:cancel');
 
@@ -48,20 +52,25 @@ bot.use(async (ctx, next) => {
 
 async function sendWelcome(ctx) {
   const name = svc.nameOf(ctx.state.user);
-  const v = svc.verseOfTheDay();
+  // richelle's welcome message, word for word.
   await ctx.reply(
-    `💖 <b>Welcome to ${esc(config.appName)}, ${esc(name)}!</b>\n\n` +
-    `Small acts of love can change someone’s day. Let’s spur one another on to love better, together.\n\n` +
-    `<i>“${esc(v.text)}”</i> — ${esc(v.ref)}\n\n` +
-    `<b>Every act of love adds a heart to your jar</b>\n💛 Someone new\n🩵 A friend\n🩷 A family member\n💜 Someone in the CG\n\n` +
+    `<b>WELCOME TO LOVE BETTER (AW2), ${esc(name.toUpperCase())}!</b>\n\n` +
+    `More than just doing small acts of love, let’s use our spiritual eyes and ears to recognise and respond to the needs of the people around us!\n\n` +
+    `As PE shared,\nto love is to…\n<b>HEAR👂, SEE 👀 and DELIGHT❤!</b>\n\n` +
+    `So we can be intentional as we go out to love others!\n\n` +
+    `It could be as simple as taking the time to listen to someone, noticing the little things like their unspoken struggles and joys, or showing others that their presence matters to us!\n\n` +
+    `This is also what God called us to do!\nIn the bible it says in 1 John 4:19 (NIV)\n<i>“We love because he (God) first loved us.”</i>\n\n` +
+    `So we can extend that same love to others! <b>LET’S GO AND LOVE OTHERS BETTER TOGETHER!</b>\n\n` +
+    `Every act of love adds a heart to your jar and earns you star points\n` +
+    `💛 Someone new (+3 ⭐ points)\n🩵 A friend (+2 ⭐ points)\n❤️ A family member (+2 ⭐ points)\n💜 Someone in the CG (+1 ⭐ points)\n\n` +
     `Tap the button below to open the app, or use:\n` +
-    `/log <i>what you did</i> to log quickly (or send a photo with a caption)\n/hearts to see your heart jar\n/leaderboard to see everyone’s hearts\n/countdown for the XMAS service countdown`,
-    { parse_mode: 'HTML', reply_markup: openAppKeyboard() });
+    `/log <i>what you did</i> to log quickly (or send a\nphoto with a caption)\n/hearts to see your heart jar\n/leaderboard to see everyone's hearts\n/countdown for the XMAS service countdown`,
+    { parse_mode: 'HTML', reply_markup: appKeyboard(ctx) });
 }
 
 bot.command('start', sendWelcome);
 bot.command('help', sendWelcome);
-bot.command('app', ctx => ctx.reply('Tap to open:', { reply_markup: openAppKeyboard() }));
+bot.command('app', ctx => ctx.reply('Tap to open:', { reply_markup: appKeyboard(ctx) }));
 
 bot.command('log', async ctx => {
   const text = (ctx.match || '').trim();
@@ -93,15 +102,15 @@ bot.command(['hearts', 'stars'], async ctx => {
   await ctx.reply(
     `🫙 <b>Your heart jar: ${s.totalStars} heart${s.totalStars === 1 ? '' : 's'}</b>\n` +
     `This week: ${s.weekStars}\nStreak: ${s.streak} day${s.streak === 1 ? '' : 's'} 🔥\n` +
-    `Rank: #${s.rank || '-'} of ${s.members}\n\n💛 ${s.byType.stranger}  🩵 ${s.byType.friend}  🩷 ${s.byType.family}  💜 ${s.byType.cg}`,
-    { parse_mode: 'HTML', reply_markup: openAppKeyboard('Open my heart jar') });
+    `Rank: #${s.rank || '-'} of ${s.members}\n\n💛 ${s.byType.stranger}  🩵 ${s.byType.friend}  ❤️ ${s.byType.family}  💜 ${s.byType.cg}`,
+    { parse_mode: 'HTML', reply_markup: appKeyboard(ctx, 'Open my heart jar') });
 });
 
 bot.command('leaderboard', async ctx => {
   const rows = (await svc.leaderboard('all')).slice(0, 10);
   const medals = ['🥇', '🥈', '🥉'];
   const lines = rows.map((r, i) => `${medals[i] || `${i + 1}.`} ${esc(r.name)}: <b>${r.stars} ♥</b>`);
-  await ctx.reply(`🏆 <b>Leaderboard</b>\n\n${lines.join('\n') || 'No one yet. Be the first!'}`, { parse_mode: 'HTML', reply_markup: openAppKeyboard('Open full leaderboard') });
+  await ctx.reply(`🏆 <b>Leaderboard</b>\n\n${lines.join('\n') || 'No one yet. Be the first!'}`, { parse_mode: 'HTML', reply_markup: appKeyboard(ctx, 'Open full leaderboard') });
 });
 
 bot.command('countdown', ctx => ctx.reply(countdownText(), { parse_mode: 'HTML' }));
@@ -206,7 +215,39 @@ async function notifyNote(ownerId, fromUser, body) {
   await bot.api.sendMessage(ownerId, `💌 <b>${esc(svc.nameOf(fromUser))}</b> left you a note of encouragement:\n“${esc(preview(body))}”`, { parse_mode: 'HTML' });
 }
 
+// ---------- Weekly leaderboard in the CG group chat ----------
+// Sunday 9pm Singapore time. Checked every 10 minutes (and on each /health ping), so if the
+// free server was asleep at 9pm it still posts when it next wakes up, as long as that's within a day.
+async function weeklyText(range) {
+  const w = await svc.weeklyBoard(range.start, range.end);
+  const medals = ['🥇', '🥈', '🥉'];
+  const fmt = t => new Date(t).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', timeZone: 'Asia/Singapore' });
+  const lines = w.top.map((r, i) => `${medals[i] || `${i + 1}.`} ${esc(r.name)}: <b>${r.hearts} ${r.hearts === 1 ? 'heart' : 'hearts'}</b>`);
+  return `🏆 <b>AW2 weekly OTHERS leaderboard</b>\n${fmt(range.start)} – ${fmt(range.end - 1)}\n\n` +
+    (lines.length ? lines.join('\n') : 'No hearts this week yet. Who will be the first? 💛') +
+    `\n\n💛 Together we loved <b>${w.total}</b> ${w.total === 1 ? 'person' : 'people'} this week` +
+    (w.byType ? ` (💛 ${w.byType.stranger}  🩵 ${w.byType.friend}  ❤️ ${w.byType.family}  💜 ${w.byType.cg})` : '') +
+    `\n🫙 AW2 love others jar: <b>${w.allTime} of ${w.goal}</b> people loved\n\nLet’s go love others better together!`;
+}
+async function postWeekly(range = svc.weekRange(Date.now())) {
+  if (!config.botToken || !config.groupChatId) throw new Error('The bot is not in a group yet. Set GROUP_CHAT_ID on Render first.');
+  await bot.api.sendMessage(config.groupChatId, await weeklyText(range), { parse_mode: 'HTML', reply_markup: groupKeyboard('💖 Open Love Better') });
+}
+async function maybeWeekly() {
+  if (!config.botToken || !config.groupChatId) return;
+  const due = svc.lastWeeklySlot(Date.now()); // the most recent Sunday 9pm
+  if (Date.now() - due.at > 24 * 3600 * 1000) return;
+  if (!(await svc.claimWeekly(due.start))) return; // already posted for this week
+  try { await postWeekly({ start: due.start, end: due.at }); } catch (e) { console.error('Weekly leaderboard failed:', e.message); await svc.unclaimWeekly(due.start); }
+}
+bot.command('weekly', async ctx => {
+  if (!config.isAdmin(ctx.from.id)) return;
+  try { await postWeekly(); if (ctx.chat.id !== config.groupChatId) await ctx.reply('📣 Posted this week’s leaderboard in the group.'); }
+  catch (e) { await ctx.reply(e.message); }
+});
+
 async function startBot() {
+  setInterval(() => maybeWeekly().catch(() => {}), 10 * 60 * 1000);
   if (!config.botToken) { console.warn('BOT_TOKEN not set: the Telegram bot is not running (mini app still served).'); return; }
   await bot.api.setMyCommands([
     { command: 'start', description: 'Welcome and open the app' },
@@ -236,4 +277,4 @@ const WEBHOOK_SECRET = crypto.createHash('sha256').update('lb-webhook:' + config
 const WEBHOOK_PATH = `/telegram/${WEBHOOK_SECRET.slice(0, 16)}`;
 const webhookHandler = () => webhookCallback(bot, 'express', { secretToken: WEBHOOK_SECRET, onTimeout: 'return', timeoutMilliseconds: 9000 });
 
-module.exports = { bot, startBot, broadcast, broadcastNotice, announceAct, notifyNote, webhookHandler, WEBHOOK_PATH };
+module.exports = { bot, startBot, maybeWeekly, postWeekly, broadcast, broadcastNotice, announceAct, notifyNote, webhookHandler, WEBHOOK_PATH };

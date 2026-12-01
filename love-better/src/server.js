@@ -5,19 +5,19 @@ const svc = require('./service');
 const { verifyInitData } = require('./auth');
 const { MISSION_CATEGORIES, PRESET_MISSIONS } = require('./missions');
 
-function createServer({ broadcast, broadcastNotice, announceAct, notifyNote, webhookHandler, webhookPath }) {
+function createServer({ maybeWeekly, postWeekly, broadcast, broadcastNotice, announceAct, notifyNote, webhookHandler, webhookPath }) {
   const app = express();
-  app.use(['/api/stories', '/api/acts', '/api/notifications'], express.json({ limit: '8mb' })); // notifications have no length limit // stories and acts can carry up to 4 photos
+  app.use(['/api/stories', '/api/acts', '/api/notifications', '/api/shop/bg-photo'], express.json({ limit: '8mb' })); // notifications have no length limit // stories and acts can carry up to 4 photos
   app.use(express.json({ limit: '100kb' }));
   if (webhookHandler) app.post(webhookPath, webhookHandler());
   app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: '5m' }));
-  app.get('/health', (req, res) => res.json({ ok: true }));
+  app.get('/health', (req, res) => { if (maybeWeekly) maybeWeekly().catch(() => {}); res.json({ ok: true }); });
   // Story photos. The random token in the address keeps them private to people who can see the story.
   app.get('/photos/:key', async (req, res) => {
-    const m = /^(a?)(\d+)-([a-f0-9]{24})$/.exec(req.params.key);
+    const m = /^([ab]?)(\d+)-([a-f0-9]{24})$/.exec(req.params.key);
     if (!m) return res.status(404).end();
     try {
-      const p = await svc.getPhoto(Number(m[2]), m[3], m[1] ? 'act' : 'story');
+      const p = await svc.getPhoto(Number(m[2]), m[3], m[1] === 'a' ? 'act' : m[1] === 'b' ? 'bg' : 'story');
       if (!p) return res.status(404).end();
       res.set('Content-Type', p.mime).set('Cache-Control', 'private, max-age=31536000, immutable').send(p.data);
     } catch (e) { res.status(500).end(); }
@@ -94,6 +94,7 @@ function createServer({ broadcast, broadcastNotice, announceAct, notifyNote, web
   api.put('/missions/:id', adminOnly, wrap(async req => { await svc.editMission(req.user.id, Number(req.params.id), req.body); }));
   api.get('/shop', wrap(req => svc.shop(req.user.id)));
   api.post('/shop/buy', wrap(req => svc.buyItem(req.user.id, String(req.body.item || ''))));
+  api.post('/shop/bg-photo', wrap(req => svc.setBgPhoto(req.user.id, req.body.data)));
   api.post('/shop/equip', wrap(req => svc.equip(req.user.id, req.body || {})));
   api.put('/shop/prices', adminOnly, wrap(async req => { await svc.setPrices(req.body || {}); return svc.shop(req.user.id); }));
   api.put('/categories/:key', adminOnly, wrap(async req => { await svc.editCategory(req.params.key, req.body); }));
@@ -114,6 +115,7 @@ function createServer({ broadcast, broadcastNotice, announceAct, notifyNote, web
     return { ...n, telegram: tg };
   }));
   api.delete('/notifications/:id', adminOnly, wrap(async req => { await svc.deleteAnnouncement(Number(req.params.id)); }));
+  api.post('/weekly', adminOnly, wrap(async () => { if (!postWeekly) throw new Error('The bot is not running.'); await postWeekly(); }));
   api.post('/broadcast', adminOnly, async (req, res) => {
     const msg = String(req.body.message || '').trim().slice(0, 3500);
     if (!msg) return res.status(400).json({ error: 'Write a message first.' });

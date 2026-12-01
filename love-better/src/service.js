@@ -236,6 +236,7 @@ function jarStyleOf(u) {
   const st = { ...DEFAULT_STYLE, ...s };
   // An item that is no longer in the shop (e.g. the old heart jar) falls back to the default.
   for (const k of ['jar', 'tag', 'bg']) if (!ITEMS.some(i => i.id === st[k] && i.area === k)) st[k] = DEFAULT_STYLE[k];
+  if (st.photo && !/^\/photos\/b\d+-[a-f0-9]{24}$/.test(st.photo)) delete st.photo;
   return st;
 }
 async function prices() {
@@ -416,6 +417,34 @@ async function addAnnouncement(senderId, { title, body }) {
 }
 const deleteAnnouncement = id => db.run('DELETE FROM announcements WHERE id = ?', [id]);
 
+// ---------- Weekly leaderboard (posted to the group chat on Sunday 9pm SGT) ----------
+const WEEKLY_HOUR = 21; // 9pm Singapore time
+function weekRange(ts) { const start = startOfWeek(ts); return { start, end: Math.min(ts, start + 7 * DAY) }; }
+function lastWeeklySlot(ts) {
+  let start = startOfWeek(ts), at = start + 6 * DAY + WEEKLY_HOUR * 3600 * 1000;
+  if (at > ts) { start -= 7 * DAY; at -= 7 * DAY; }
+  return { start, at };
+}
+async function claimWeekly(weekStart) {
+  const row = await db.get("SELECT value FROM settings WHERE key = 'weekly_posted'");
+  if (row && Number(JSON.parse(row.value)) >= weekStart) return false;
+  await db.run("INSERT INTO settings (key, value) VALUES ('weekly_posted', ?) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify(weekStart)]);
+  return true;
+}
+const unclaimWeekly = weekStart => db.run("DELETE FROM settings WHERE key = 'weekly_posted' AND value = ?", [JSON.stringify(weekStart)]);
+async function weeklyBoard(start, end) {
+  const [rows, types, all] = await Promise.all([
+    db.all(`SELECT u.id, u.display_name, u.first_name, u.username, u.real_name, u.handle, COUNT(a.id) hearts, MIN(a.id) first
+      FROM acts a JOIN users u ON u.id = a.user_id WHERE a.created_at >= ? AND a.created_at < ?
+      GROUP BY u.id ORDER BY hearts DESC, first ASC LIMIT 10`, [start, end]),
+    db.all('SELECT recipient, COUNT(*) n FROM acts WHERE created_at >= ? AND created_at < ? GROUP BY recipient', [start, end]),
+    db.get('SELECT COUNT(*) n FROM acts'),
+  ]);
+  const byType = byTypeOf(types);
+  return { top: rows.map(r => ({ name: nameOf(r), hearts: Number(r.hearts) })), byType,
+    total: Object.values(byType).reduce((a, b) => a + Number(b), 0), allTime: Number(all.n), goal: await groupGoal() };
+}
+
 function verseOfTheDay() { return VERSES[localDay(Date.now()) % VERSES.length]; }
 
 function countdown() {
@@ -464,8 +493,26 @@ async function toggleStoryLike(userId, storyId) {
   return { liked: !removed, likes: (await db.get('SELECT COUNT(*) n FROM story_likes WHERE story_id = ?', [storyId])).n };
 }
 
-const getPhoto = (id, token, kind = 'story') =>
-  db.get(`SELECT mime, data FROM ${kind === 'act' ? 'act_photos' : 'story_photos'} WHERE id = ? AND token = ?`, [id, token]);
+const getPhoto = (id, token, kind = 'story') => kind === 'bg'
+  ? db.get('SELECT mime, data FROM jar_bg_photos WHERE user_id = ? AND token = ?', [id, token])
+  : db.get(`SELECT mime, data FROM ${kind === 'act' ? 'act_photos' : 'story_photos'} WHERE id = ? AND token = ?`, [id, token]);
+// "My own photo" jar background: one photo per person, shown behind their jar for everyone.
+async function setBgPhoto(userId, dataUrl) {
+  const owned = await db.get("SELECT 1 FROM purchases WHERE user_id = ? AND item_id = 'bg-photo'", [userId]);
+  const item = (await prices()).find(i => i.id === 'bg-photo');
+  if (!owned && item && item.price > 0) throw new Error('Buy "My own photo" first.');
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  if (!m) throw new Error('That photo could not be read.');
+  const buf = Buffer.from(m[2], 'base64');
+  if (buf.length > 3 * 1024 * 1024) throw new Error('That photo is too big.');
+  const token = require('crypto').randomBytes(12).toString('hex');
+  await db.run(`INSERT INTO jar_bg_photos (user_id, token, mime, data, created_at) VALUES (?,?,?,?,?)
+    ON CONFLICT (user_id) DO UPDATE SET token = EXCLUDED.token, mime = EXCLUDED.mime, data = EXCLUDED.data, created_at = EXCLUDED.created_at`, [userId, token, m[1], buf, Date.now()]);
+  const u = await getUser(userId), style = jarStyleOf(u);
+  style.bg = 'bg-photo'; style.photo = `/photos/b${userId}-${token}`;
+  await db.run('UPDATE users SET jar_style = ? WHERE id = ?', [JSON.stringify(style), userId]);
+  return shop(userId);
+}
 
 // ---------- Heart jar: everyone's hearts, and the acts behind them ----------
 async function jar(viewerId, userId) {
@@ -524,6 +571,8 @@ async function userActs(viewerId, userId, recipient = null) {
 const recipients = () => db.all('SELECT * FROM users WHERE approved = 1 AND notify = 1');
 
 module.exports = {
+  setBgPhoto,
+  weekRange, lastWeeklySlot, claimWeekly, unclaimWeekly, weeklyBoard,
   notifications, unreadCount, markNotifsSeen, addAnnouncement, deleteAnnouncement,
   groupGoal, setGroupGoal,
   toggleReaction, addNote, deleteNote, REACTIONS,

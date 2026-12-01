@@ -238,7 +238,7 @@ details.help div { padding: 0 16px 16px 56px; line-height: 1.5; font-size: 15px;
 .jar-big p { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
 .jar-big b { font-size: 22px; color: var(--text); }
 .loved-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.loved { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; border-radius: 18px; border: 2px solid transparent; background: var(--hf); color: #2A2A33; font: inherit; cursor: pointer; }
+.loved { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; border-radius: 18px; border: 2px solid transparent; background: var(--hf); color: var(--ht, #2A2A33); font: inherit; cursor: pointer; }
 .loved b { font-size: 24px; font-weight: 900; line-height: 1.1; }
 .loved span { font-size: 13px; font-weight: 800; opacity: .8; }
 .loved.on { border-color: var(--hc); box-shadow: 0 0 0 3px var(--hc) inset; }
@@ -248,11 +248,11 @@ details.help div { padding: 0 16px 16px 56px; line-height: 1.5; font-size: 15px;
 .jar-item-top { display: flex; align-items: center; gap: 8px; }
 .jar-item .desc { margin: 8px 0; white-space: pre-wrap; line-height: 1.45; }
 .post-heart { display: inline-flex; }
-.heart-pill { background: #FFE3EC; color: #B0456E; }
-:root[data-theme="dark"] .heart-pill { background: #4A2834; color: #FFB3CB; }
+.heart-pill { background: #8E1B3A; color: #fff; }
+:root[data-theme="dark"] .heart-pill { background: #8E1B3A; color: #fff; }
 button.row { width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .who button { border-color: var(--line); }
-.who button.on { border-color: var(--hc); background: var(--hf); color: #2A2A33; }
+.who button.on { border-color: var(--hc); background: var(--hf); color: var(--ht, #2A2A33); }
 .cat-head { display: flex; align-items: flex-start; gap: 10px; margin: 18px 4px 10px; }
 .cat-head h3 { margin: 0; }
 .cat-head p { margin: 2px 0 0; }
@@ -274,7 +274,7 @@ button.row { width: 100%; background: none; border-left: 0; border-right: 0; bor
 .jar-total { margin: 0 0 4px; color: var(--muted); font-weight: 800; }
 .jar-total b { font-size: 26px; color: var(--text); font-weight: 900; }
 .loved-line { font-size: 19px; font-weight: 800; line-height: 2.05; margin: 8px 0 2px; }
-.hl { display: inline-flex; align-items: center; gap: 4px; padding: 1px 10px 1px 7px; border-radius: 99px; background: var(--hf); color: #2A2A33; border: 2px solid transparent; font: inherit; font-size: 16px; font-weight: 800; line-height: 1.6; cursor: pointer; white-space: nowrap; vertical-align: middle; }
+.hl { display: inline-flex; align-items: center; gap: 4px; padding: 1px 10px 1px 7px; border-radius: 99px; background: var(--hf); color: var(--ht, #2A2A33); border: 2px solid transparent; font: inherit; font-size: 16px; font-weight: 800; line-height: 1.6; cursor: pointer; white-space: nowrap; vertical-align: middle; }
 .hl.on { border-color: var(--hc); box-shadow: 0 2px 0 var(--hc); }
 .hl .hrt { vertical-align: 0; }
 .tl-hint { margin: 2px 0 0; }
@@ -390,3 +390,26 @@ textarea.story-box { min-height: 150px; line-height: 1.5; resize: none; overflow
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .notif.admin { background: #2A2618; } }
 .notif-form { background: var(--card); border-radius: 16px; padding: 12px; margin-bottom: 14px; box-shadow: var(--shadow); }
 .notif-form textarea { min-height: 120px; }
+
+/* mission categories: a solid coloured box holding its missions (white text on top) */
+.cat-box { --cb: #5B45A8; --cl: #5B45A8; background: var(--cb); border-radius: 24px; padding: 16px 12px 4px; margin: 0 0 18px; color: #fff; }
+.cat-box.cat-hear { --cb: #2763A8; --cl: #2763A8; }
+.cat-box.cat-see { --cb: #0F7F77; --cl: #0F7F77; }
+.cat-box.cat-delight { --cb: #A85F00; --cl: #A85F00; }
+.cat-box .cat-head { margin: 0 4px 14px; }
+.cat-box .cat-head h3 { font-size: 23px; line-height: 1.2; font-weight: 900; color: #fff; }
+.cat-box .cat-heart { color: #FFE7A3; font-size: 16px; }
+.cat-box .cat-head p.muted { color: rgba(255,255,255,.9); }
+.cat-box .cat-head .link { color: #fff; }
+.cat-box > p.muted { color: rgba(255,255,255,.9); }
+.cat-box .cat-emoji { font-size: 34px; }
+.cat-box .card { margin-bottom: 10px; color: var(--text); }
+
+.mission .emoji.num { font-size: 22px; font-weight: 900; color: #fff; background: var(--cl, var(--accent)); border-radius: 50%; }
+
+/* hearts drawn on top of a solid heart colour get a light outline so they still show */
+.hl .hrt path, .who button.on .hrt path, .tl-dot .hrt path, .loved .hrt path { stroke: #fff; }
+
+/* the "others." background: leave room above the lid so the word shows */
+.jar-stage.others-stage { padding-top: 26%; }
+.jar-stage.tiny.others-stage { padding-top: 16px; }

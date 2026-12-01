@@ -14,10 +14,11 @@
   const haptic = (t = 'light') => { try { tg.HapticFeedback.impactOccurred(t); } catch (e) { } };
   // Who you loved -> heart colour. One heart per act of love goes into your jar.
   const WHO = {
-    stranger: { label: 'Someone new', short: 'someone new', plural: ['new person', 'new people'], fill: '#FFF1B3', stroke: '#D4A017', color: '#F2C94C' },
-    friend: { label: 'A friend', short: 'a friend', plural: ['friend', 'friends'], fill: '#C7E4FF', stroke: '#7FB5E6', color: '#8CC4F2' },
-    family: { label: 'A family member', short: 'a family member', plural: ['family member', 'family members'], fill: '#FFD0E1', stroke: '#EE93B5', color: '#F4A6C4' },
-    cg: { label: 'Someone in the CG', short: 'someone in the CG', plural: ['person in the CG', 'people in the CG'], fill: '#E2D4FF', stroke: '#A68AE6', color: '#B9A0F0' },
+    // Solid colours. ink = text colour that stays easy to read on top of the fill.
+    stranger: { label: 'Someone new', short: 'someone new', plural: ['new person', 'new people'], fill: '#F5B800', stroke: '#B07F00', color: '#F5B800', ink: '#2B2100' },
+    friend: { label: 'A friend', short: 'a friend', plural: ['friend', 'friends'], fill: '#12928A', stroke: '#0A625D', color: '#12928A', ink: '#FFFFFF' },
+    family: { label: 'A family member', short: 'a family member', plural: ['family member', 'family members'], fill: '#8E1B3A', stroke: '#5C0E23', color: '#8E1B3A', ink: '#FFFFFF' },
+    cg: { label: 'Someone in the CG', short: 'someone in the CG', plural: ['person in the CG', 'people in the CG'], fill: '#7A3FC4', stroke: '#52268C', color: '#7A3FC4', ink: '#FFFFFF' },
   };
   const HEART_PATH = 'M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.6.8-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z';
   const heart = (type, size = 20) => { const w = WHO[type] || WHO.cg; return `<svg class="hrt" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}" fill="${w.fill}" stroke="${w.stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`; };
@@ -37,7 +38,7 @@
         <path d="${HEART_PATH}" fill="url(#${id}f)"/>
         <path d="${HEART_PATH}" transform="translate(12 12.4) scale(.8) translate(-12 -12.4)" fill="none" stroke="${w.stroke}" stroke-width=".75" stroke-dasharray="1.4 1.1" stroke-linecap="round"/>
         <path d="M6.4 6.6c-1.8.3-2.8 1.8-2.6 3.4" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
-      </g>${name ? `<text y="${(-hs * 0.02).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="${(fs * k).toFixed(2)}" font-weight="900" fill="#4A3440" font-family="inherit"${fit}>${esc(name)}</text>` : ''}`;
+      </g>${name ? `<text y="${(-hs * 0.02).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="${(fs * k).toFixed(2)}" font-weight="900" fill="${w.ink}" font-family="inherit"${fit}>${esc(name)}</text>` : ''}`;
   }
   // The heart jar: one stitched heart per act, oldest at the bottom, coloured by who was loved, with the giver's name on it.
   // style = the owner's jar look from the shop (jar shape & skin, neck tag). Tap a heart to read it.
@@ -91,7 +92,7 @@
       <defs>
         <clipPath id="${id}c">${P.body('')}</clipPath>
         <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="${P.glass2}"/><stop offset=".45" stop-color="${P.glass}"/><stop offset="1" stop-color="${P.glass2}"/></linearGradient>
-        <pattern id="${id}f" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><path d="M0 0L2.2 2.2M2.2 0L0 2.2" stroke="#fff" stroke-width=".35" opacity=".45"/><circle cx="1.1" cy="1.1" r=".25" fill="#000" opacity=".06"/></pattern>
+        <pattern id="${id}f" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><path d="M0 0L2.2 2.2M2.2 0L0 2.2" stroke="#fff" stroke-width=".35" opacity=".22"/><circle cx="1.1" cy="1.1" r=".25" fill="#000" opacity=".06"/></pattern>
         ${P.defs || ''}
       </defs>
       <ellipse cx="105" cy="${yb + 6}" rx="86" ry="7" fill="#000" opacity=".08"/>
@@ -145,9 +146,9 @@
     }
     if (kind === 'jar-polka') {
       return { glass: glass, glass2: glass2, line: line, body: path(masonBody),
-        defs: `<pattern id="${id}pd" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.2" fill="#fff" opacity=".85"/><circle cx="16" cy="16" r="3.2" fill="#F7A8C4" opacity=".8"/></pattern>`,
+        defs: `<pattern id="${id}pd" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.2" fill="#fff" opacity=".85"/><circle cx="16" cy="16" r="3.2" fill="#F5B800" opacity=".8"/></pattern>`,
         glassBack: path(masonBody)(`fill="url(#${id}pd)" opacity=".8"`),
-        lid: screwLid('#FFD3E2', '#F59BBB', '#E07FA4', '#C25C84') };
+        lid: screwLid('#5C7FB3', '#2F4F7F', '#22406B', '#152B4A') };
     }
     if (kind === 'jar-choc') {
       const lt = K.T + 16, lb = Math.min(yb - 50, K.T + 70);
@@ -156,7 +157,7 @@
         glassTop: `<rect x="18" y="${lt}" width="174" height="${lb - lt}" fill="#FFF6E8" opacity=".92"/>
           <path d="M18 ${lt + 4} H192 M18 ${lb - 4} H192" stroke="#C99B6D" stroke-width="2"/>
           <path d="M60 ${(lt + lb) / 2 + 6} q12 -18 24 0 t24 0 t24 0 t24 0" fill="none" stroke="#7A4A2A" stroke-width="5" stroke-linecap="round"/>
-          <g transform="translate(96 ${(lt + lb) / 2 - 18}) scale(.75)"><path d="${HEART_PATH}" fill="#E07FA4"/></g>`,
+          <g transform="translate(96 ${(lt + lb) / 2 - 18}) scale(.75)"><path d="${HEART_PATH}" fill="#C0392B"/></g>`,
         lid: `<rect x="28" y="30" width="154" height="44" rx="10" fill="#FBFBF8" stroke="#C9C3B8" stroke-width="3"/>
           ${Array.from({ length: 19 }, (_, i) => `<line x1="${36 + i * 7.5}" y1="38" x2="${36 + i * 7.5}" y2="66" stroke="#D8D2C6" stroke-width="2"/>`).join('')}
           <path d="M34 35 H176" stroke="#fff" stroke-width="2.5"/>` };
@@ -173,6 +174,12 @@
     if (tag === 'tag-plane') return at(`<path d="M0 12 L32 0 L22 26 L15 17 Z" fill="#fff" stroke="#5B8EC9" stroke-width="2" stroke-linejoin="round"/><path d="M15 17 L32 0 M15 17 L14 25 L19 21" fill="none" stroke="#5B8EC9" stroke-width="2" stroke-linejoin="round"/>`);
     if (tag === 'tag-bear') return at(`<circle cx="6" cy="5" r="5.5" fill="#B07A4A" stroke="#7A4F2A" stroke-width="1.6"/><circle cx="26" cy="5" r="5.5" fill="#B07A4A" stroke="#7A4F2A" stroke-width="1.6"/><circle cx="16" cy="15" r="12" fill="#C68A55" stroke="#7A4F2A" stroke-width="1.8"/><ellipse cx="16" cy="20" rx="6" ry="4.5" fill="#F1D3B0"/><circle cx="11.5" cy="13" r="1.6" fill="#3A2A20"/><circle cx="20.5" cy="13" r="1.6" fill="#3A2A20"/><ellipse cx="16" cy="18.5" rx="2" ry="1.4" fill="#3A2A20"/>`);
     if (tag === 'tag-dog') return at(`<ellipse cx="4" cy="12" rx="4.5" ry="9" fill="#8A5A36" transform="rotate(15 4 12)"/><ellipse cx="28" cy="12" rx="4.5" ry="9" fill="#8A5A36" transform="rotate(-15 28 12)"/><circle cx="16" cy="14" r="11.5" fill="#E9C99A" stroke="#8A5A36" stroke-width="1.8"/><ellipse cx="16" cy="20" rx="6.5" ry="4.5" fill="#FFF3E2"/><circle cx="11.5" cy="12" r="1.6" fill="#3A2A20"/><circle cx="20.5" cy="12" r="1.6" fill="#3A2A20"/><ellipse cx="16" cy="17.5" rx="2.4" ry="1.7" fill="#3A2A20"/><path d="M16 19 v2.5" stroke="#3A2A20" stroke-width="1.2"/>`);
+    if (tag === 'tag-car') return at(`<path d="M2 17 L5 10 L13 9 L17 4 L25 4 L28 10 L32 12 L32 18 Z" fill="#E03A2F" stroke="#8E1B14" stroke-width="1.6" stroke-linejoin="round"/><path d="M17.5 5.5 L24 5.5 L26 9.5 L15.5 9.5 Z" fill="#BFE3F5" stroke="#8E1B14" stroke-width="1"/><circle cx="17" cy="13.5" r="3" fill="#fff"/><text x="17" y="15.2" text-anchor="middle" font-size="4.6" font-weight="900" fill="#222" font-family="inherit">7</text><path d="M30 12 h3 M0 15 h3" stroke="#8E1B14" stroke-width="1.6"/><circle cx="9" cy="18.5" r="4.2" fill="#222"/><circle cx="9" cy="18.5" r="1.6" fill="#bbb"/><circle cx="26" cy="18.5" r="4.2" fill="#222"/><circle cx="26" cy="18.5" r="1.6" fill="#bbb"/>`);
+    if (tag === 'tag-ball') return at(`<circle cx="16" cy="13" r="12" fill="#fff" stroke="#222" stroke-width="1.8"/><path d="M16 8 l4.6 3.3 -1.8 5.4 h-5.6 l-1.8 -5.4 z" fill="#222"/><path d="M16 8 V2.5 M20.6 11.3 L26.5 9.5 M18.8 16.7 L22.5 22 M13.2 16.7 L9.5 22 M11.4 11.3 L5.5 9.5" stroke="#222" stroke-width="1.4"/>`);
+    if (tag === 'tag-controller') return at(`<path d="M6 6 h20 c4 0 6 4 6.5 9 c.5 5 -1.5 8 -4 8 c-2.5 0 -3.5 -3 -6 -4 h-13 c-2.5 1 -3.5 4 -6 4 c-2.5 0 -4.5 -3 -4 -8 c.5 -5 2.5 -9 6.5 -9 z" fill="#3B4252" stroke="#1E232C" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 11 v6 M5 14 h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="12" r="1.7" fill="#F5B800"/><circle cx="26.5" cy="15" r="1.7" fill="#E03A2F"/><circle cx="19.5" cy="15" r="1.7" fill="#12928A"/><circle cx="23" cy="18" r="1.7" fill="#2F80ED"/>`);
+    if (tag === 'tag-lifejacket') return at(`<g transform='translate(3 -4) scale(.32)'><path d="M14 4C18 2 24 2 28 4L32 26C34 32 37 36 38 40L38 98L6 98C4 80 2 60 4 44C5 30 8 14 14 4Z" fill="#E8461F" stroke="#A82E10" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 4C18 2 24 2 28 4L32 26C34 32 37 36 38 40L38 98L6 98C4 80 2 60 4 44C5 30 8 14 14 4Z" transform="translate(80 0) scale(-1 1)" fill="#E8461F" stroke="#A82E10" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 14l14 0M54 14l14 0" stroke="#F2F2F2" stroke-width="4"/><path d="M10 30l18 3M70 30l-18 3" stroke="#F2F2F2" stroke-width="3"/><rect x="3" y="56" width="74" height="6" fill="#22262B"/><rect x="3" y="76" width="74" height="6" fill="#22262B"/><rect x="34" y="54" width="12" height="10" rx="2" fill="#A3ABB3" stroke="#22262B" stroke-width="1.5"/><rect x="34" y="74" width="12" height="10" rx="2" fill="#A3ABB3" stroke="#22262B" stroke-width="1.5"/><path d="M40 40V98" stroke="#A82E10" stroke-width="2"/></g>`);
+    if (tag === 'tag-clock') return at(`<rect x="13" y="0" width="6" height="4" rx="1" fill="#D8B068" stroke="#9A7032" stroke-width="1"/><rect x="14.5" y="3.5" width="3" height="3" fill="#B98A40"/><path d="M24 6 l3 -3" stroke="#9A7032" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="17" r="11" fill="var(--jar-glass2)" stroke="var(--jar-line)" stroke-width="2.4"/><circle cx="16" cy="17" r="8.2" fill="#FFFDF5" stroke="#D8B068" stroke-width="1"/><line x1="16" y1="9.6" x2="16" y2="11.2" stroke="#4A2E16" stroke-width="1" transform="rotate(0 16 17)"/><line x1="16" y1="9.6" x2="16" y2="10.6" stroke="#4A2E16" stroke-width="0.6" transform="rotate(30 16 17)"/><line x1="16" y1="9.6" x2="16" y2="10.6" stroke="#4A2E16" stroke-width="0.6" transform="rotate(60 16 17)"/><line x1="16" y1="9.6" x2="16" y2="11.2" stroke="#4A2E16" stroke-width="1" transform="rotate(90 16 17)"/><line x1="16" y1="9.6" x2="16" y2="10.6" stroke="#4A2E16" stroke-width="0.6" transform="rotate(120 16 17)"/><line x1="16" y1="9.6" x2="16" y2="10.6" stroke="#4A2E16" stroke-width="0.6" transform="rotate(150 16 17)"/><line x1="16" y1="9.6" x2="16" y2="11.2" stroke="#4A2E16" stroke-width="1" transform="rotate(180 16 17)"/><line x1="16" y1="9.6" x2="16" y2="10.6" stroke="#4A2E16" stroke-width="0.6" transform="rotate(210 16 17)"/><line x1="16" y1="9.6" x2="16" y2="10.6" stroke="#4A2E16" stroke-width="0.6" transform="rotate(240 16 17)"/><line x1="16" y1="9.6" x2="16" y2="11.2" stroke="#4A2E16" stroke-width="1" transform="rotate(270 16 17)"/><line x1="16" y1="9.6" x2="16" y2="10.6" stroke="#4A2E16" stroke-width="0.6" transform="rotate(300 16 17)"/><line x1="16" y1="9.6" x2="16" y2="10.6" stroke="#4A2E16" stroke-width="0.6" transform="rotate(330 16 17)"/><path d="M16 17 L19.5 11.5" stroke="#9A7032" stroke-width="1.3" stroke-linecap="round"/><circle cx="16" cy="17" r="1.3" fill="#4A2E16"/><path d="M9.5 12.5 Q11 10.5 13 10" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`);
+    if (tag === 'tag-rocket') return at(`<g transform="rotate(35 16 13)"><path d="M16 0 c5 4 6.5 10 5.5 17 h-11 c-1 -7 .5 -13 5.5 -17 z" fill="#E9EEF3" stroke="#3B4252" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="9" r="2.6" fill="#2F80ED" stroke="#3B4252" stroke-width="1.2"/><path d="M10.5 12 l-4 6 h4.5 M21.5 12 l4 6 h-4.5" fill="#E03A2F" stroke="#3B4252" stroke-width="1.4" stroke-linejoin="round"/><path d="M13 17 q3 8 6 0" fill="#F5B800"/></g>`);
     return '';
   }
   // The background behind someone's jar: a free colour, plus a pattern from the shop.
@@ -180,21 +187,27 @@
   const BG_PATTERNS = {
     'bg-dots': 'radial-gradient(circle, rgba(0,0,0,.09) 2.6px, transparent 3.2px) 0 0/18px 18px',
     'bg-stripes': 'repeating-linear-gradient(45deg, rgba(33,122,120,.08) 0 9px, transparent 9px 18px)',
-    'bg-hearts': `${svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><g transform='translate(3 3) scale(.5)' fill='rgba(232,110,150,.3)'><path d='${HEART_PATH}'/></g><g transform='translate(18 18) scale(.38)' fill='rgba(232,110,150,.24)'><path d='${HEART_PATH}'/></g></svg>`)} 0 0/30px 30px`,
+    'bg-hearts': `${svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><g transform='translate(3 3) scale(.5)' fill='rgba(176,40,60,.28)'><path d='${HEART_PATH}'/></g><g transform='translate(18 18) scale(.38)' fill='rgba(176,40,60,.22)'><path d='${HEART_PATH}'/></g></svg>`)} 0 0/30px 30px`,
     'bg-gingham': 'linear-gradient(90deg, rgba(120,90,160,.10) 50%, transparent 50%) 0 0/22px 22px, linear-gradient(rgba(120,90,160,.10) 50%, transparent 50%) 0 0/22px 22px',
     'bg-stars': `${svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><path d='M9 2l2 5 5 .5-4 3.5 1.3 5L9 13.3 4.7 16 6 11 2 7.5 7 7z' fill='rgba(230,170,40,.4)'/><circle cx='26' cy='25' r='1.8' fill='rgba(230,170,40,.4)'/></svg>`)} 0 0/34px 34px`,
+    'bg-checkers': 'conic-gradient(rgba(0,0,0,.13) 25%, transparent 0 50%, rgba(0,0,0,.13) 0 75%, transparent 0) 0 0/24px 24px',
+    'bg-time': `${svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'><rect width='300' height='300' fill='#E9DCC0'/><g opacity='.55'><rect x='140' y='38' width='20' height='16' rx='4' fill='#E8D3A2' stroke='#8A6A35' stroke-width='3'/><circle cx='150' cy='34' r='9' fill='none' stroke='#E8D3A2' stroke-width='5'/><circle cx='150' cy='180' r='122' fill='#D9C49A' stroke='#8A6A35' stroke-width='4'/><circle cx='150' cy='180' r='112' fill='none' stroke='#8A6A35' stroke-width='2' stroke-dasharray='2 5'/><circle cx='150' cy='180' r='104' fill='#F6ECD6' stroke='#8A6A35' stroke-width='3'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(0 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(6 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(12 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(18 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(24 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(30 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(36 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(42 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(48 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(54 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(60 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(66 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(72 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(78 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(84 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(90 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(96 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(102 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(108 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(114 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(120 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(126 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(132 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(138 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(144 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(150 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(156 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(162 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(168 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(174 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(180 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(186 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(192 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(198 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(204 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(210 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(216 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(222 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(228 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(234 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(240 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(246 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(252 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(258 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(264 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(270 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(276 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(282 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(288 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(294 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(300 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(306 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(312 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(318 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(324 150 175)'/><line x1='150' y1='77' x2='150' y2='86' stroke='#4A2E16' stroke-width='2.2' transform='rotate(330 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(336 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(342 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(348 150 175)'/><line x1='150' y1='77' x2='150' y2='82' stroke='#4A2E16' stroke-width='1' transform='rotate(354 150 175)'/><text x='150.0' y='99.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>XII</text><text x='191.0' y='110.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>I</text><text x='221.0' y='140.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>II</text><text x='232.0' y='181.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>III</text><text x='221.0' y='222.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>IV</text><text x='191.0' y='252.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>V</text><text x='150.0' y='263.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>VI</text><text x='109.0' y='252.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>VII</text><text x='79.0' y='222.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>VIII</text><text x='68.0' y='181.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>IX</text><text x='79.0' y='140.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>X</text><text x='109.0' y='110.0' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='17' font-weight='700' fill='#4A2E16'>XI</text><circle cx='150' cy='180' r='54' fill='none' stroke='#8A6A35' stroke-width='1' stroke-dasharray='1 3'/><g transform='translate(150 180) rotate(-60)'><path d='M0 6 V-38' stroke='#2A1A0C' stroke-width='5' stroke-linecap='round'/><path d='M0 0 L-5 -14 Q0 -24 5 -14 Z' transform='translate(0 -36)' fill='#2A1A0C'/></g><g transform='translate(150 180) rotate(60)'><path d='M0 8 V-70' stroke='#2A1A0C' stroke-width='3' stroke-linecap='round'/><path d='M0 0 L-5 -14 Q0 -24 5 -14 Z' transform='translate(0 -66) scale(.8)' fill='#2A1A0C'/></g><circle cx='150' cy='180' r='7' fill='#2A1A0C'/><circle cx='150' cy='180' r='2.5' fill='#E8D3A2'/></g><text x='150' y='32' text-anchor='middle' font-family='Courier New,Courier,monospace' font-weight='700' font-size='29' letter-spacing='-1' fill='#4A2E16'>it’s time to go!</text></svg>`)} center top/100% auto no-repeat, linear-gradient(#E9DCC0, #E9DCC0)`,
+    'bg-grid': 'linear-gradient(rgba(47,128,237,.18) 1px, transparent 1px) 0 0/16px 16px, linear-gradient(90deg, rgba(47,128,237,.18) 1px, transparent 1px) 0 0/16px 16px',
+    'bg-others': `${svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='350' viewBox='0 0 300 350'><defs><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .28  0 0 0 0 .25  0 0 0 .08 0'/></filter></defs><rect width='300' height='350' fill='#F2EFE8'/><rect width='300' height='350' filter='url(#n)'/><text x='150' y='62' text-anchor='middle' font-family='Courier New,Courier,monospace' font-weight='700' font-size='64' letter-spacing='-2' fill='#22283A'>others.</text><g transform='translate(34 62) scale(2.9)' opacity='.3'><path d='M14 4C18 2 24 2 28 4L32 26C34 32 37 36 38 40L38 98L6 98C4 80 2 60 4 44C5 30 8 14 14 4Z' fill='#E8461F' stroke='#A82E10' stroke-width='2.5' stroke-linejoin='round'/><path d='M14 4C18 2 24 2 28 4L32 26C34 32 37 36 38 40L38 98L6 98C4 80 2 60 4 44C5 30 8 14 14 4Z' transform='translate(80 0) scale(-1 1)' fill='#E8461F' stroke='#A82E10' stroke-width='2.5' stroke-linejoin='round'/><path d='M12 14l14 0M54 14l14 0' stroke='#F2F2F2' stroke-width='4'/><path d='M10 30l18 3M70 30l-18 3' stroke='#F2F2F2' stroke-width='3'/><rect x='3' y='56' width='74' height='6' fill='#22262B'/><rect x='3' y='76' width='74' height='6' fill='#22262B'/><rect x='34' y='54' width='12' height='10' rx='2' fill='#A3ABB3' stroke='#22262B' stroke-width='1.5'/><rect x='34' y='74' width='12' height='10' rx='2' fill='#A3ABB3' stroke='#22262B' stroke-width='1.5'/><path d='M40 40V98' stroke='#A82E10' stroke-width='2'/></g></svg>`)} center top/100% auto no-repeat, linear-gradient(#F2EFE8, #F2EFE8)`,
+    'bg-photo': `${svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' fill='#DDE3E6'/><rect x='34' y='40' width='52' height='38' rx='7' fill='none' stroke='#7C8A90' stroke-width='4'/><circle cx='60' cy='59' r='10' fill='none' stroke='#7C8A90' stroke-width='4'/><rect x='48' y='33' width='16' height='8' rx='3' fill='#7C8A90'/></svg>`)} center/cover no-repeat`,
   };
   function stageStyle(style) {
     const s = style || {}, color = s.color || '#FFFFFF';
+    if (s.bg === 'bg-photo' && s.photo && /^\/photos\/b\d+-[a-f0-9]{24}$/.test(s.photo)) return `background:url('${s.photo}') center/cover no-repeat, ${color};`;
     const pat = BG_PATTERNS[s.bg];
     return `background:${pat ? pat + ', ' : ''}${color};`;
   }
   // A jar on its background, as shown on Me, Ranks, someone's jar page and in the shop.
-  const jarStage = (inner, style, cls = '') => `<div class="jar-stage ${cls}" style="${stageStyle(style)}">${inner}</div>`;
+  const jarStage = (inner, style, cls = '') => `<div class="jar-stage ${cls}${style && (style.bg === 'bg-others' || style.bg === 'bg-time') ? ' others-stage' : ''}" style="${stageStyle(style)}">${inner}</div>`;
   // A single stitched heart (same design as in the jar, no name), for legends.
   function stitchedHeart(type, size = 24) {
     const id = 'sh' + (++jarSeq);
-    return `<svg class="hrt" width="${size}" height="${size}" viewBox="-13 -13 26 26" aria-hidden="true"><defs><pattern id="${id}f" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><path d="M0 0L2.2 2.2M2.2 0L0 2.2" stroke="#fff" stroke-width=".35" opacity=".45"/></pattern></defs>${fabricHeart(type, 24, id, '')}</svg>`;
+    return `<svg class="hrt" width="${size}" height="${size}" viewBox="-13 -13 26 26" aria-hidden="true"><defs><pattern id="${id}f" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><path d="M0 0L2.2 2.2M2.2 0L0 2.2" stroke="#fff" stroke-width=".35" opacity=".22"/></pattern></defs>${fabricHeart(type, 24, id, '')}</svg>`;
   }
   // Makes every heart in el tappable.
   function bindJar(el) { el.querySelectorAll('[data-act]').forEach(g => g.addEventListener('click', e => { e.stopPropagation(); haptic(); openHeart(Number(g.dataset.act)); })); }
@@ -205,9 +218,9 @@
     const w = WHO[a.recipient];
     const back = document.createElement('div');
     back.className = 'hpop-back';
-    back.innerHTML = `<div class="hpop" style="--hf:${w.fill};--hc:${w.stroke}">
+    back.innerHTML = `<div class="hpop" style="--hf:${w.fill};--ht:${w.ink};--hc:${w.stroke}">
       <button class="x" data-x aria-label="Close">✕</button>
-      <div class="hpop-heart"><svg viewBox="-24 -24 48 48" width="96" height="96"><defs><pattern id="popf" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><path d="M0 0L2.2 2.2M2.2 0L0 2.2" stroke="#fff" stroke-width=".35" opacity=".45"/></pattern></defs>${fabricHeart(a.recipient, 46, 'pop', heartName(a.user.name))}</svg></div>
+      <div class="hpop-heart"><svg viewBox="-24 -24 48 48" width="96" height="96"><defs><pattern id="popf" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><path d="M0 0L2.2 2.2M2.2 0L0 2.2" stroke="#fff" stroke-width=".35" opacity=".22"/></pattern></defs>${fabricHeart(a.recipient, 46, 'pop', heartName(a.user.name))}</svg></div>
       <p class="hpop-who"><b>${esc(a.user.name)}</b> loved ${esc(w.short)}</p>
       <p class="muted small" style="margin:2px 0 10px">${when(a.createdAt)}</p>
       ${a.description != null ? `<p class="desc">${esc(a.description)}</p>` : '<p class="desc muted">They kept the details private 🤫</p>'}
@@ -239,7 +252,7 @@
     for (const a of list) {
       const d = dayLabel(a.createdAt);
       if (d !== last) { out += `<div class="tl-day">${esc(d)}</div>`; last = d; }
-      out += `<div class="tl-item" style="--hc:${WHO[a.recipient].stroke};--hf:${WHO[a.recipient].fill}">
+      out += `<div class="tl-item" style="--hc:${WHO[a.recipient].stroke};--hf:${WHO[a.recipient].fill};--ht:${WHO[a.recipient].ink}">
         <div class="tl-dot">${heart(a.recipient, 22)}</div>
         <div class="tl-body"><div class="tl-meta"><b>${esc(WHO[a.recipient].label)}</b><span>${timeOf(a.createdAt)}</span></div>
           ${a.description != null ? `<p class="desc">${esc(a.description)}</p>` : '<p class="desc muted">Kept private 🤫</p>'}
@@ -283,7 +296,7 @@
     const fx = $('#fx');
     for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
-      s.textContent = ['💛', '🩵', '🩷', '💜', '✨'][i % 5];
+      s.textContent = ['💛', '🩵', '❤️', '💜', '✨'][i % 5];
       s.style.left = Math.random() * 100 + 'vw';
       s.style.animationDelay = Math.random() * 0.5 + 's';
       fx.appendChild(s); setTimeout(() => s.remove(), 2600);
@@ -545,8 +558,8 @@
     const data = await api('/missions');
     state.missions = data.missions;
     if (state.tab !== 'missions') return;
-    const card = m => `<div class="card mission">
-      <div class="emoji">${esc(m.emoji || '💛')}</div>
+    const card = (m, i) => `<div class="card mission">
+      <div class="emoji num">${i + 1}</div>
       <div class="grow"><h3>${esc(m.title)}</h3>${m.description ? `<p>${esc(m.description)}</p>` : ''}
         <div class="foot"><button class="btn small" data-mission="${m.id}">I did it!</button>
           ${m.mine ? `<span class="pill">✔ You: ${m.mine}×</span>` : ''}<span class="muted small">${m.everyone} done in group</span>
@@ -554,8 +567,8 @@
     const sections = data.categories.map(c => ({ ...c, list: state.missions.filter(m => m.category === c.key) }));
     const other = state.missions.filter(m => !data.categories.some(c => c.key === m.category));
     if (other.length) sections.push({ key: 'other', emoji: '✨', title: 'More missions', list: other });
-    $('#missionList').innerHTML = sections.map(c => `<div class="cat-head"><span class="cat-emoji">${c.emoji}</span><div><h3>${esc(c.title)}</h3>${c.heart ? `<p class="cat-heart">“${esc(c.heart)}”</p>` : ''}${c.about ? `<p class="muted small">${esc(c.about)}</p>` : ''}${state.me.isAdmin && c.key !== 'other' ? `<button class="link small" data-editcat="${c.key}">Edit this section</button>` : ''}</div></div>
-      ${c.list.map(card).join('') || '<p class="muted small" style="margin:0 4px 14px">No missions here yet.</p>'}`).join('');
+    $('#missionList').innerHTML = sections.map(c => `<section class="cat-box cat-${c.key}"><div class="cat-head"><span class="cat-emoji">${c.emoji}</span><div><h3>${esc(c.title)}</h3>${c.heart ? `<p class="cat-heart">“${esc(c.heart)}”</p>` : ''}${c.about ? `<p class="muted small">${esc(c.about)}</p>` : ''}${state.me.isAdmin && c.key !== 'other' ? `<button class="link small" data-editcat="${c.key}">Edit this section</button>` : ''}</div></div>
+      ${c.list.map(card).join('') || '<p class="muted small" style="margin:0 4px 6px">No missions here yet.</p>'}</section>`).join('');
     view.querySelectorAll('[data-mission]').forEach(b => b.onclick = () => openLog({ mission: state.missions.find(m => m.id == b.dataset.mission) }));
     view.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openMissionEditor(state.missions.find(m => m.id == b.dataset.edit), data.categories));
     view.querySelectorAll('[data-editcat]').forEach(b => b.onclick = () => openCategoryEditor(data.categories.find(c => c.key === b.dataset.editcat)));
@@ -622,7 +635,7 @@
       <label class="lbl">Add photos <span class="muted small" style="font-weight:700">(optional, up to 4)</span></label>
       <div id="logPhotos"></div>
       <label class="lbl">Who did you love?</label>
-      <div class="who">${Object.entries(WHO).map(([k, w]) => `<button data-who="${k}" style="--hc:${w.stroke};--hf:${w.fill}"><span class="e">${heart(k, 30)}</span><span><b>${w.label}</b></span></button>`).join('')}</div>
+      <div class="who">${Object.entries(WHO).map(([k, w]) => `<button data-who="${k}" style="--hc:${w.stroke};--hf:${w.fill};--ht:${w.ink}"><span class="e">${heart(k, 30)}</span><span><b>${w.label}</b></span></button>`).join('')}</div>
       ${!link.mission && !link.task && openTasks.length ? `<label class="lbl" for="taskSel">Is this one of your own missions? (optional)</label>
         <select id="taskSel" style="width:100%;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card)"><option value="">No</option>${openTasks.map(t => `<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select>` : ''}
       <label class="check"><input type="checkbox" id="pub" checked> Share the details with the group</label>
@@ -719,7 +732,12 @@
     } else if (seg === 'shop') {
       await renderShop(body);
     } else {
-      body.innerHTML = `<div class="seg" style="box-shadow:none;background:var(--rose-soft)">${[['week', 'This week'], ['all', 'All time']].map(([k, l]) => `<button data-p="${k}" class="${state.boardPeriod === k ? 'on' : ''}">${l}</button>`).join('')}</div><div class="card" id="board">Loading…</div>`;
+      body.innerHTML = `<div class="seg" style="box-shadow:none;background:var(--rose-soft)">${[['week', 'This week'], ['all', 'All time']].map(([k, l]) => `<button data-p="${k}" class="${state.boardPeriod === k ? 'on' : ''}">${l}</button>`).join('')}</div><div class="card" id="board">Loading…</div>
+        <p class="muted small" style="text-align:center;margin:4px 0 10px">🏆 Every Sunday at 9pm, this week’s ranks are posted in our Telegram group.</p>
+        ${state.me.isAdmin ? `<button class="btn ghost block" id="postWeekly">📣 Admin: post this week’s ranks to the group now</button>` : ''}`;
+      if (state.me.isAdmin) $('#postWeekly').onclick = () => confirmThen('Post this week’s leaderboard in the Telegram group now?', async () => {
+        try { await api('/weekly', { method: 'POST' }); toast('📣 Posted in the group'); } catch (e) { toast(e.message, 3500); }
+      });
       body.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { state.boardPeriod = b.dataset.p; renderGroup(); });
       const rows = await api('/leaderboard?period=' + state.boardPeriod);
       $('#board').innerHTML = rows.length ? rows.map(boardRow).join('') : '<p class="muted">No one here yet.</p>';
@@ -727,11 +745,11 @@
     }
   }
   // Shrinks photos on the phone before upload (max 1280px, JPEG) so they load fast and stay small.
-  function shrinkPhoto(file) {
+  function shrinkPhoto(file, max = 1280) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file), img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
         resolve(c.toDataURL('image/jpeg', 0.82));
@@ -751,7 +769,7 @@
         <p class="muted small" style="margin:-4px 0 6px">Tap a heart to read what was shared</p>
         <p class="cg-count"><b id="cgN">0</b> <span>of ${j.goal} people loved</span></p>
         <div class="progress"><div id="cgBar" style="width:0%"></div></div>
-        <p class="loved-title" style="margin-top:16px">Together we have loved…</p><div class="loved-chips">${Object.keys(WHO).map(k => `<span class="hl" style="--hf:${WHO[k].fill};--hc:${WHO[k].stroke}">${heart(k, 18)} ${plural(k, j.byType[k] || 0)}</span>`).join('')}</div>
+        <p class="loved-title" style="margin-top:16px">Together we have loved…</p><div class="loved-chips">${Object.keys(WHO).map(k => `<span class="hl" style="--hf:${WHO[k].fill};--ht:${WHO[k].ink};--hc:${WHO[k].stroke}">${heart(k, 18)} ${plural(k, j.byType[k] || 0)}</span>`).join('')}</div>
         <p class="muted small" style="text-align:center">Every time someone in the CG shares how they loved someone, a heart drops in. Let’s fill it up! 💛</p>
       </div>
       <button class="btn block" id="cgShare">Add my heart</button>
@@ -792,7 +810,7 @@
     const preview = (change, size = 74) => { const s = { ...st, ...change }; return jarStage(jarSVG(SAMPLE_HEARTS, size, { names: false, style: s }), s, 'shop-stage'); };
     const itemCard = i => {
       const using = st[i.area] === i.id;
-      const label = using ? '✓ Using' : i.owned ? 'Use' : `🔒 ⭐ ${i.price}`;
+      const label = i.id === 'bg-photo' && i.owned ? (using ? '📷 Change photo' : '📷 Pick a photo') : using ? '✓ Using' : i.owned ? 'Use' : `🔒 ⭐ ${i.price}`;
       return `<button class="shop-item ${using ? 'using' : ''} ${!i.owned ? 'locked' : ''}" data-item="${i.id}">
         ${preview({ [i.area]: i.id, ...(i.area === 'bg' && i.id === 'bg-plain' ? {} : {}) })}
         <b>${esc(i.name)}</b>
@@ -816,11 +834,23 @@
     body.querySelectorAll('[data-item]').forEach(b => b.onclick = e => {
       if (editing) return;
       const i = shop.items.find(x => x.id === b.dataset.item);
+      if (i.id === 'bg-photo' && i.owned) return pickBgPhoto();
       if (st[i.area] === i.id) return;
       if (i.owned) return after(api('/shop/equip', { method: 'POST', body: { [i.area]: i.id } }));
       if (shop.points.balance < i.price) return toast(`You need ${i.price - shop.points.balance} more star points. Keep loving! 💛`);
-      confirmThen(`Buy ${i.name} for ${i.price} star points?`, () => after(api('/shop/buy', { method: 'POST', body: { item: i.id } }).then(() => toast(`${i.name} is yours! 🎉`))));
+      confirmThen(`Buy ${i.name} for ${i.price} star points?`, () => after(api('/shop/buy', { method: 'POST', body: { item: i.id } }).then(() => { toast(`${i.name} is yours! 🎉`); if (i.id === 'bg-photo') pickBgPhoto(); })));
     });
+    // Pick a picture from the phone, shrink it, and put it behind the jar.
+    function pickBgPhoto() {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = async () => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        toast('Uploading your photo…');
+        try { const data = await shrinkPhoto(f, 900); await api('/shop/bg-photo', { method: 'POST', body: { data } }); toast('Photo background set 📷'); haptic('medium'); renderShop(body); refreshMe(); }
+        catch (e) { toast(e.message); }
+      };
+      inp.click();
+    }
     if ($('#editPrices')) $('#editPrices').onclick = () => { state.editPrices = true; renderShop(body); };
     if ($('#cancelPrices')) $('#cancelPrices').onclick = () => { state.editPrices = false; renderShop(body); };
     if ($('#savePrices')) $('#savePrices').onclick = async () => {

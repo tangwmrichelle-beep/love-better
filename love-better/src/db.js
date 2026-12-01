@@ -45,6 +45,8 @@ async function init() {
     id SERIAL PRIMARY KEY, act_id INTEGER NOT NULL REFERENCES acts(id) ON DELETE CASCADE,
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, created_at BIGINT NOT NULL);
   CREATE INDEX IF NOT EXISTS act_notes_act ON act_notes(act_id);
+  CREATE TABLE IF NOT EXISTS jar_bg_photos (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, token TEXT NOT NULL, mime TEXT NOT NULL, data BYTEA NOT NULL, created_at BIGINT NOT NULL);
   CREATE TABLE IF NOT EXISTS announcements (
     id SERIAL PRIMARY KEY, sender_id BIGINT, title TEXT NOT NULL, body TEXT NOT NULL, created_at BIGINT NOT NULL);
   CREATE TABLE IF NOT EXISTS broadcasts (
